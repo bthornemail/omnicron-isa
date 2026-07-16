@@ -41,33 +41,36 @@ int main(void) {
     
     /* Test CompactCell7 */
     OmnicronCompactCell7 cell7;
-    omnicron_cell7_init(&cell7);
-    assert(cell7.scope == 0);
-    assert(cell7.gauge == 0);
-    assert(cell7.fs == 0);
-    assert(cell7.gs == 0);
-    assert(cell7.relation == 0);
-    printf("  cell7 init: PASS\n");
+    assert(omnicron_cell7_is_valid(0x00) == 1);
+    assert(omnicron_cell7_is_valid(0x7F) == 1);
+    assert(omnicron_cell7_is_valid(0x80) == 0);
+    printf("  cell7 validation: PASS\n");
     
-    assert(omnicron_cell7_set_scope(&cell7, 0x0A) == OMNICRON_SCOPE4_OK);
-    assert(cell7.scope == 0x0A);
-    assert(omnicron_cell7_set_scope(&cell7, 0x10) == OMNICRON_SCOPE4_ERROR_RANGE);
-    printf("  cell7 set_scope: PASS\n");
+    assert(omnicron_cell7_pack(0x7F, &cell7) == OMNICRON_SCOPE4_OK);
+    assert(cell7 == 0x7F);
+    assert(omnicron_cell7_pack(0x80, &cell7) == OMNICRON_SCOPE4_ERROR_RANGE);
+    printf("  cell7 pack: PASS\n");
+    
+    uint8_t cell7_unpacked;
+    assert(omnicron_cell7_unpack(0x3F, &cell7_unpacked) == OMNICRON_SCOPE4_OK);
+    assert(cell7_unpacked == 0x3F);
+    assert(omnicron_cell7_unpack(0x80, &cell7_unpacked) == OMNICRON_SCOPE4_ERROR_RANGE);
+    printf("  cell7 unpack: PASS\n");
     
     /* Test MiquelCell8 */
     OmnicronMiquelCell8 cell8;
-    omnicron_cell8_init(&cell8);
-    assert(cell8.scope == 0);
-    assert(cell8.gauge == 0);
-    assert(cell8.fs == 0);
-    assert(cell8.gs == 0);
-    assert(cell8.rs == 0);
-    assert(cell8.relation == 0);
-    printf("  cell8 init: PASS\n");
+    assert(omnicron_cell8_is_valid(0x00) == 1);
+    assert(omnicron_cell8_is_valid(0xFF) == 1);
+    printf("  cell8 validation: PASS\n");
     
-    assert(omnicron_cell8_set_scope(&cell8, 0x05) == OMNICRON_SCOPE4_OK);
-    assert(cell8.scope == 0x05);
-    printf("  cell8 set_scope: PASS\n");
+    assert(omnicron_cell8_pack(0xFF, &cell8) == OMNICRON_SCOPE4_OK);
+    assert(cell8 == 0xFF);
+    printf("  cell8 pack: PASS\n");
+    
+    uint8_t cell8_unpacked;
+    assert(omnicron_cell8_unpack(0xAB, &cell8_unpacked) == OMNICRON_SCOPE4_OK);
+    assert(cell8_unpacked == 0xAB);
+    printf("  cell8 unpack: PASS\n");
     
     /* Test step counter */
     OmnicronStepCounter step;

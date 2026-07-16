@@ -33,22 +33,21 @@ int omnicron_scope4_is_valid(uint8_t value) {
 /* CompactCell7                                                       */
 /* ------------------------------------------------------------------ */
 
-void omnicron_cell7_init(OmnicronCompactCell7* cell) {
-    if (!cell) return;
-    cell->scope = 0;
-    cell->gauge = 0;
-    cell->fs = 0;
-    cell->gs = 0;
-    cell->relation = 0;
+int omnicron_cell7_is_valid(OmnicronCompactCell7 cell) {
+    return (cell & 0x80) == 0;
 }
 
-OmnicronScope4Result omnicron_cell7_set_scope(
-    OmnicronCompactCell7* cell, 
-    uint8_t scope
-) {
-    if (!cell) return OMNICRON_SCOPE4_ERROR_NULL;
-    if (scope > 0x0F) return OMNICRON_SCOPE4_ERROR_RANGE;
-    cell->scope = scope & 0x0F;
+OmnicronScope4Result omnicron_cell7_pack(uint8_t value, OmnicronCompactCell7* out) {
+    if (!out) return OMNICRON_SCOPE4_ERROR_NULL;
+    if (value > 0x7F) return OMNICRON_SCOPE4_ERROR_RANGE;
+    *out = value & 0x7F;
+    return OMNICRON_SCOPE4_OK;
+}
+
+OmnicronScope4Result omnicron_cell7_unpack(OmnicronCompactCell7 cell, uint8_t* out) {
+    if (!out) return OMNICRON_SCOPE4_ERROR_NULL;
+    if (!omnicron_cell7_is_valid(cell)) return OMNICRON_SCOPE4_ERROR_RANGE;
+    *out = cell & 0x7F;
     return OMNICRON_SCOPE4_OK;
 }
 
@@ -56,23 +55,20 @@ OmnicronScope4Result omnicron_cell7_set_scope(
 /* MiquelCell8 (proposed)                                             */
 /* ------------------------------------------------------------------ */
 
-void omnicron_cell8_init(OmnicronMiquelCell8* cell) {
-    if (!cell) return;
-    cell->scope = 0;
-    cell->gauge = 0;
-    cell->fs = 0;
-    cell->gs = 0;
-    cell->rs = 0;
-    cell->relation = 0;
+int omnicron_cell8_is_valid(OmnicronMiquelCell8 cell) {
+    (void)cell;
+    return 1;
 }
 
-OmnicronScope4Result omnicron_cell8_set_scope(
-    OmnicronMiquelCell8* cell, 
-    uint8_t scope
-) {
-    if (!cell) return OMNICRON_SCOPE4_ERROR_NULL;
-    if (scope > 0x0F) return OMNICRON_SCOPE4_ERROR_RANGE;
-    cell->scope = scope & 0x0F;
+OmnicronScope4Result omnicron_cell8_pack(uint8_t value, OmnicronMiquelCell8* out) {
+    if (!out) return OMNICRON_SCOPE4_ERROR_NULL;
+    *out = value;
+    return OMNICRON_SCOPE4_OK;
+}
+
+OmnicronScope4Result omnicron_cell8_unpack(OmnicronMiquelCell8 cell, uint8_t* out) {
+    if (!out) return OMNICRON_SCOPE4_ERROR_NULL;
+    *out = cell;
     return OMNICRON_SCOPE4_OK;
 }
 

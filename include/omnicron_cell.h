@@ -36,47 +36,34 @@ OmnicronScope4Result omnicron_scope4_unpack(uint8_t packed, uint8_t* out);
 int omnicron_scope4_is_valid(uint8_t value);
 
 /* ------------------------------------------------------------------ */
-/* CompactCell7 — 7-field cell profile                                */
+/* CompactCell7 — 7-bit encoded codeword                               */
 /* ------------------------------------------------------------------ */
 
-typedef struct {
-    uint8_t scope;      /* 4-bit scope */
-    uint8_t gauge;      /* gauge code */
-    uint16_t fs;        /* source frame */
-    uint16_t gs;        /* target frame */
-    uint32_t relation;  /* relation field */
-} OmnicronCompactCell7;
+typedef uint8_t OmnicronCompactCell7;
 
-/* Initialize a CompactCell7 */
-void omnicron_cell7_init(OmnicronCompactCell7* cell);
+/* Validate a CompactCell7 (bits 0..6, bit 7 must be zero) */
+int omnicron_cell7_is_valid(OmnicronCompactCell7 cell);
 
-/* Pack scope into CompactCell7 */
-OmnicronScope4Result omnicron_cell7_set_scope(
-    OmnicronCompactCell7* cell, 
-    uint8_t scope
-);
+/* Pack 7-bit value into CompactCell7 */
+OmnicronScope4Result omnicron_cell7_pack(uint8_t value, OmnicronCompactCell7* out);
+
+/* Unpack CompactCell7 to 7-bit value */
+OmnicronScope4Result omnicron_cell7_unpack(OmnicronCompactCell7 cell, uint8_t* out);
 
 /* ------------------------------------------------------------------ */
-/* MiquelCell8 — 8-field cell profile (proposed)                      */
+/* MiquelCell8 — 8-bit encoded codeword (proposed)                     */
 /* ------------------------------------------------------------------ */
 
-typedef struct {
-    uint8_t scope;      /* 4-bit scope */
-    uint8_t gauge;      /* gauge code */
-    uint16_t fs;        /* source frame */
-    uint16_t gs;        /* target frame */
-    uint16_t rs;        /* relay frame */
-    uint32_t relation;  /* relation field */
-} OmnicronMiquelCell8;
+typedef uint8_t OmnicronMiquelCell8;
 
-/* Initialize a MiquelCell8 */
-void omnicron_cell8_init(OmnicronMiquelCell8* cell);
+/* Validate a MiquelCell8 (bits 0..7) */
+int omnicron_cell8_is_valid(OmnicronMiquelCell8 cell);
 
-/* Pack scope into MiquelCell8 */
-OmnicronScope4Result omnicron_cell8_set_scope(
-    OmnicronMiquelCell8* cell, 
-    uint8_t scope
-);
+/* Pack 8-bit value into MiquelCell8 */
+OmnicronScope4Result omnicron_cell8_pack(uint8_t value, OmnicronMiquelCell8* out);
+
+/* Unpack MiquelCell8 to 8-bit value */
+OmnicronScope4Result omnicron_cell8_unpack(OmnicronMiquelCell8 cell, uint8_t* out);
 
 #ifdef __cplusplus
 }
