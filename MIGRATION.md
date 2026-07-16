@@ -272,3 +272,13 @@ connection handling — not part of execution surface
 validation logic — belongs downstream
 receipt logic — belongs downstream
 ```
+
+## Excluded Sources
+
+```yaml
+excluded_sources:
+  - path: /home/main/omi/omnicron
+    reason: inactive experimental repository; not part of current extension
+  - path: /root/omnicron
+    reason: legacy external tree; not part of current extension
+```
