@@ -1,0 +1,266 @@
+# Omnicron-ISA Migration Inventory
+# Verified: 2026-07-15
+# Status: Phase B verification complete
+
+components:
+  - component_id: omi-isa.scope4_pack
+    name: Scope4 Pack
+    source:
+      repository: omi-isa
+      path: lib/omienv.h
+      commit: "a8cdecbb04984a104775c423faf6fce33a305ab1"
+    target:
+      repository: omnicron-isa
+      path: include/omnicron_cell.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - 4-bit scope packing (0x0..0xF)
+        - invalid-bit rejection (0x10+)
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - pack(0..15) returns 0..15
+      - pack(16+) returns error
+
+  - component_id: omi-isa.scope4_unpack
+    name: Scope4 Unpack
+    source:
+      repository: omi-isa
+      path: lib/omienv.h
+      commit: "a8cdecbb04984a104775c423faf6fce33a305ab1"
+    target:
+      repository: omnicron-isa
+      path: include/omnicron_cell.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - 4-bit scope unpacking
+        - roundtrip invariant: unpack(pack(x)) = x
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - unpack(pack(x)) = x for all 16 values
+
+  - component_id: omi-isa.cell_profile
+    name: Cell Profile Selection
+    source:
+      repository: omi-isa
+      path: lib/omienv.h
+      commit: "a8cdecbb04984a104775c423faf6fce33a305ab1"
+    target:
+      repository: omnicron-isa
+      path: include/omnicron_cell.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - Scope4 (4-bit)
+        - CompactCell7 (7 fields)
+        - MiquelCell8 (8 fields, 6 circles, 24 incidences)
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - profile selection by scope value
+
+  - component_id: omi-isa.execution_result
+    name: Execution Result Flags
+    source:
+      repository: omi-isa
+      path: lib/omienv.h
+      commit: "a8cdecbb04984a104775c423faf6fce33a305ab1"
+    target:
+      repository: omnicron-isa
+      path: include/omnicron_isa.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - OMI_PortResult style error codes
+        - deterministic error results
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - result codes match source values
+
+  - component_id: omi-isa.deterministic_step
+    name: Deterministic Step Discipline
+    source:
+      repository: omi-isa
+      path: lib/cpu.h
+      commit: "a8cdecbb04984a104775c423faf6fce33a305ab1"
+    target:
+      repository: omnicron-isa
+      path: include/omnicron_isa.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - step counter
+        - deterministic execution
+      excludes:
+        - networking
+        - mesh
+        - radio
+        - browser
+        - firmware
+        - unrelated orbit operations
+        - legacy parser behavior
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - step counter increments
+      - execution is deterministic
+
+  - component_id: omi-isa.observer_boundary
+    name: Observer Boundary
+    source:
+      repository: omi-isa
+      path: lib/omienv.h
+      commit: "a8cdecbb04984a104775c423faf6fce33a305ab1"
+    target:
+      repository: omnicron-isa
+      path: include/omnicron_isa.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - observer layer separation
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - observer boundary is respected
+
+  - component_id: omi-isa.receipt_separation
+    name: Receipt Separation
+    source:
+      repository: omi-isa
+      path: lib/omi_receipt.h
+      commit: "a8cdecbb04984a104775c423faf6fce33a305ab1"
+    target:
+      repository: omnicron-isa
+      path: include/omnicron_isa.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - receipt field separation
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - receipt fields are separated
+
+  - component_id: omi-isa.build_conventions
+    name: Build Conventions
+    source:
+      repository: omi-isa
+      path: Makefile
+      commit: "a8cdecbb04984a104775c423faf6fce33a305ab1"
+    target:
+      repository: omnicron-isa
+      path: Makefile
+    migration:
+      mode: inherited
+      preserves:
+        - CC = gcc
+        - CFLAGS = -std=c99 -Wall -Wextra -O2
+        - -Iinclude
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - make clean && make test passes
+
+  - component_id: omi-isa.opcode_mask
+    name: Opcode Masks
+    source:
+      repository: omi-isa
+      path: lib/isa.h
+      commit: "a8cdecbb04984a104775c423faf6fce33a305ab1"
+    target:
+      repository: omnicron-isa
+      path: include/omnicron_isa.h
+    migration:
+      mode: inherited
+      preserves:
+        - OP_MASK = 0xF800
+        - DST_MASK = 0x0700
+        - A_MASK = 0x00E0
+        - B_MASK = 0x001C
+        - IMM_MASK = 0x0003
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - mask values match source
+
+planned_components:
+  - component_id: omnicron-isa.miquel
+    name: Miquel Operations
+    source:
+      repository: omnicron-canon
+      path: 05-MIQUEL-INTEGRITY.md
+      commit: pending
+    target:
+      repository: omnicron-isa
+      path: include/omnicron_miquel.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - Miquel [8,4,4] profile
+        - 6 circles
+        - 24 incidences
+      excludes: []
+    status:
+      source: proposed
+      target: proposed
+    tests:
+      - Miquel integrity check
+
+  - component_id: omnicron-isa.cobs
+    name: COBS-CONS Operations
+    source:
+      repository: omnicron-canon
+      path: 01-COBS-CONS.md
+      commit: pending
+    target:
+      repository: omnicron-isa
+      path: include/omnicron_cobs.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - COBS encoding
+        - CONS relation
+      excludes: []
+    status:
+      source: proposed
+      target: proposed
+    tests:
+      - COBS roundtrip
+
+excluded_sources:
+  - path: /home/main/omi/omnicron
+    reason: inactive experimental repository; not part of current extension
+  - path: /root/omnicron
+    reason: legacy external tree; not part of current extension
